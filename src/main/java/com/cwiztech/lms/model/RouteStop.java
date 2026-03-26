@@ -6,12 +6,12 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "TBLROUTESTOP")
-
 public class RouteStop {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,24 +22,32 @@ public class RouteStop {
 	
 	@Column(name = "TRANSPORTROUTE_ID" )
 	private long TRANSPORTROUTE_ID;
+
+	// NEW: To hold the rich JSON details of the Route
+	@Transient
+	private String TRANSPORTROUTE_DETAIL;
 	
 	@Column(name = "LOCATION_ID")
-    private Long LOCATION_ID;
+	private Long LOCATION_ID;
 
-    @Column(name = "ISACTIVE")
-    private String ISACTIVE;
-    
-    @JsonIgnore
-    @Column(name = "MODIFIED_BY")
-    private long MODIFIED_BY;
-    
-    @JsonIgnore
-    @Column(name = "MODIFIED_WHEN")
-    private String MODIFIED_WHEN;
+	// NEW: To hold the rich JSON details of the Location
+	@Transient
+	private String LOCATION_DETAIL;
 
-    @JsonIgnore
-    @Column(name = "MODIFIED_WORKSTATION")
-    private String MODIFIED_WORKSTATION;
+	@Column(name = "ISACTIVE")
+	private String ISACTIVE;
+	
+	@JsonIgnore
+	@Column(name = "MODIFIED_BY")
+	private long MODIFIED_BY;
+	
+	@JsonIgnore
+	@Column(name = "MODIFIED_WHEN")
+	private String MODIFIED_WHEN;
+
+	@JsonIgnore
+	@Column(name = "MODIFIED_WORKSTATION")
+	private String MODIFIED_WORKSTATION;
 
 	public long getROUTESTOP_ID() {
 		return ROUTESTOP_ID;
@@ -65,12 +73,28 @@ public class RouteStop {
 		TRANSPORTROUTE_ID = tRANSPORTROUTE_ID;
 	}
 
+	public String getTRANSPORTROUTE_DETAIL() {
+		return TRANSPORTROUTE_DETAIL;
+	}
+
+	public void setTRANSPORTROUTE_DETAIL(String tRANSPORTROUTE_DETAIL) {
+		TRANSPORTROUTE_DETAIL = tRANSPORTROUTE_DETAIL;
+	}
+
 	public Long getLOCATION_ID() {
 		return LOCATION_ID;
 	}
 
 	public void setLOCATION_ID(Long lOCATION_ID) {
 		LOCATION_ID = lOCATION_ID;
+	}
+
+	public String getLOCATION_DETAIL() {
+		return LOCATION_DETAIL;
+	}
+
+	public void setLOCATION_DETAIL(String lOCATION_DETAIL) {
+		LOCATION_DETAIL = lOCATION_DETAIL;
 	}
 
 	public String getISACTIVE() {
@@ -107,6 +131,4 @@ public class RouteStop {
 	public void setMODIFIED_WORKSTATION(String mODIFIED_WORKSTATION) {
 		MODIFIED_WORKSTATION = mODIFIED_WORKSTATION;
 	}
-    
-    
 }

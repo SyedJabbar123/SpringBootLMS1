@@ -15,7 +15,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 @RestController
 @CrossOrigin
-@RequestMapping("/transportroutestaff")
+@RequestMapping("/transportroute")
 public class transportRouteController {
 	
 	@Autowired
