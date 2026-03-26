@@ -16,7 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @RestController
 @CrossOrigin
 @RequestMapping("/transportroutestaff")
-public class transportRouteStaffController {
+public class transportRouteController {
 	
 	@Autowired
 	private transportRouteStaffRepository transportroutestaffrepository;
