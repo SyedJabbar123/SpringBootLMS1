@@ -7,39 +7,42 @@ import org.springframework.data.repository.query.Param;
 import com.cwiztech.lms.model.RouteStop;
 
 public interface routeStopRepository extends JpaRepository<RouteStop, Long> {
+
+    // Retrieves all route stops that are currently marked as active
+    @Query(value = "select * from TBLROUTESTOP where ISACTIVE='Y'", nativeQuery = true)
+    public List<RouteStop> findActive();
 	
-	@Query(value = "select * from TBLROUTESTOP where ISACTIVE='Y'", nativeQuery = true)
-	public List<RouteStop> findActive();
+    // Fetches a single route stop record by its primary ID
+    @Query(value = "select * from TBLROUTESTOP where ROUTESTOP_ID = :id", nativeQuery = true)
+    public RouteStop findOne(@Param("id") Long id);
 	
-	@Query(value = "select * from TBLROUTESTOP where ROUTESTOP_ID = :id", nativeQuery = true)
-	public RouteStop findOne(@Param("id") Long id);
+    // Perform a partial text search on the Route Stop Name for active records
+//    @Query(value = "SELECT * FROM TBLROUTESTOP "
+//            + "WHERE (ROUTESTOP_NAME LIKE %?1%) "
+//            + "AND ISACTIVE='Y'", nativeQuery = true)
+//    List<RouteStop> findBySearch(String search);
 
-	@Query(value = "select * from TBLROUTESTOP where ROUTESTOP_ID in (:ids)", nativeQuery = true)
-	public List<RouteStop> findByIDs(@Param("ids") List<Integer> ids);
+    /**
+     * Filters active route stops by Route or Location.
+     * Logic: If ID is 0, the filter is ignored (returns all). 
+     * If ID > 0, it filters specifically for that record.
+     */
+    @Query(value = "SELECT * FROM TBLROUTESTOP "
+            + "WHERE (TRANSPORTROUTE_ID = CASE WHEN :ROUTE_ID = 0 THEN TRANSPORTROUTE_ID ELSE :ROUTE_ID END OR TRANSPORTROUTE_ID IS NULL) "
+            + "AND (LOCATION_ID = CASE WHEN :LOC_ID = 0 THEN LOCATION_ID ELSE :LOC_ID END OR LOCATION_ID IS NULL) "
+            + "AND ISACTIVE='Y'", nativeQuery = true)
+    List<RouteStop> findByAdvancedSearch(
+            @Param("ROUTE_ID") Long routeId, 
+            @Param("LOC_ID") Long locationId);
 
-	@Query(value = "select * from TBLROUTESTOP "
-			+ "where (ROUTESTOP_NAME like ?1) "
-			+ "and ISACTIVE='Y'", nativeQuery = true)
-	public List<RouteStop> findBySearch(String search);
-
-	@Query(value = "select * from TBLROUTESTOP "
-			+ "where (ROUTESTOP_NAME like ?1)", nativeQuery = true)
-	public List<RouteStop> findAllBySearch(String search);
-
-	@Query(value = "select * from TBLROUTESTOP " 
-			+ "where (CASE WHEN :TRANSPORTROUTE_ID = 0 THEN TRANSPORTROUTE_ID=TRANSPORTROUTE_ID ELSE TRANSPORTROUTE_ID IN (:TRANSPORTROUTE_IDS) END or TRANSPORTROUTE_ID is NULL) "
-			+ "and (CASE WHEN :LOCATION_ID = 0 THEN LOCATION_ID=LOCATION_ID ELSE LOCATION_ID IN (:LOCATION_IDS) END or LOCATION_ID is NULL) "
-			+ "and ISACTIVE='Y'", nativeQuery = true)
-	List<RouteStop> findByAdvancedSearch(
-			@Param("TRANSPORTROUTE_ID") Long TRANSPORTROUTE_ID, @Param("TRANSPORTROUTE_IDS") List<Integer> TRANSPORTROUTE_IDS,
-			@Param("LOCATION_ID") Long LOCATION_ID, @Param("LOCATION_IDS") List<Integer> LOCATION_IDS
-	);
-
-	@Query(value = "select * from TBLROUTESTOP " 
-			+ "where (CASE WHEN :TRANSPORTROUTE_ID = 0 THEN TRANSPORTROUTE_ID=TRANSPORTROUTE_ID ELSE TRANSPORTROUTE_ID IN (:TRANSPORTROUTE_IDS) END or TRANSPORTROUTE_ID is NULL) "
-			+ "and (CASE WHEN :LOCATION_ID = 0 THEN LOCATION_ID=LOCATION_ID ELSE LOCATION_ID IN (:LOCATION_IDS) END or LOCATION_ID is NULL)", nativeQuery = true)
-	List<RouteStop> findAllByAdvancedSearch(   
-			@Param("TRANSPORTROUTE_ID") Long TRANSPORTROUTE_ID, @Param("TRANSPORTROUTE_IDS") List<Integer> TRANSPORTROUTE_IDS,
-			@Param("LOCATION_ID") Long LOCATION_ID, @Param("LOCATION_IDS") List<Integer> LOCATION_IDS
-	);
+    /**
+     * Filters all route stops (including inactive ones) by Route or Location.
+     * Useful for administrative history or reporting where inactive stops are still relevant.
+     */
+    @Query(value = "SELECT * FROM TBLROUTESTOP "
+            + "WHERE (TRANSPORTROUTE_ID = CASE WHEN :ROUTE_ID = 0 THEN TRANSPORTROUTE_ID ELSE :ROUTE_ID END OR TRANSPORTROUTE_ID IS NULL) "
+            + "AND (LOCATION_ID = CASE WHEN :LOC_ID = 0 THEN LOCATION_ID ELSE :LOC_ID END OR LOCATION_ID IS NULL)", nativeQuery = true)
+    List<RouteStop> findAllByAdvancedSearch(
+            @Param("ROUTE_ID") Long routeId, 
+            @Param("LOC_ID") Long locationId);
 }
